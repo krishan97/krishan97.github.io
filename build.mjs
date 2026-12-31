@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { me, jobs, skills, education, projects } from './data.mjs';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const stamp = Math.round(fs.statSync('assets/style.css').mtimeMs + fs.statSync('assets/site.js').mtimeMs).toString(36);
 const nav = [['About', 'about'], ['Projects', 'projects'], ['Experience', 'experience'], ['Skills', 'skills'], ['Contact', 'contact']];
 const ext = (url, text, cls = '') => `<a href="${e(url)}"${cls && ` class="${cls}"`} target="_blank" rel="noopener">${text}</a>`;
 const tags = (list) => `<ul class="tags">${list.map((t) => `<li>${e(t)}</li>`).join('')}</ul>`;
@@ -10,7 +11,20 @@ const card = (p) => `<article class="card reveal${p.featured ? ' big' : ''}">
 ${p.text.map((t) => `<p>${e(t)}</p>`).join('')}${tags(p.tags)}</article>`;
 const person = { '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.role, url: me.url, sameAs: [me.github, me.linkedin, me.stackoverflow] };
 const title = `${me.name} – ${me.role}`;
-const contact = [['Email', `mailto:${me.email}`, me.email], ['LinkedIn', me.linkedin, 'krishan97'], ['GitHub', me.github, 'krishan97'], ['Stack Overflow', me.stackoverflow, 'krishan-kumar']];
+const contact = [['Email', `mailto:${me.email}`, me.email], ['Mobile', `tel:${me.mobile.replace(/ /g, '')}`, me.mobile], ['LinkedIn', me.linkedin, 'krishan97'], ['GitHub', me.github, 'krishan97'], ['Stack Overflow', me.stackoverflow, 'krishan-kumar']];
+
+// The picture beside the name: AI apps on the left, the MCP server in the middle, its tools on the right, and an example below
+const rows = [70, 210, 350];
+const box = (x, y, text) => `<g class="node"><rect x="${x}" y="${y - 34}" width="172" height="68" rx="14"/><text x="${x + 86}" y="${y + 7}">${e(text)}</text></g>`;
+const wires = rows.flatMap((y, i) => [[`M174 ${y}C224 ${y} 192 210 236 210`, i * 0.9], [`M364 210C408 210 376 ${y} 426 ${y}`, i * 0.9 + 1.1]]);
+const stack = `<div class="stack"><svg viewBox="0 0 600 420" role="img" aria-label="An MCP server connects AI apps such as Claude, ChatGPT and VS Code to business tools: customers, work orders and invoices.">
+${wires.map(([d]) => `<path class="wire" d="${d}"/>`).join('')}
+${wires.map(([d, wait], i) => `<circle class="pulse${i % 2 ? ' out' : ''}" r="5.5"><animateMotion dur="2.8s" begin="${wait.toFixed(1)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1" path="${d}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.8;1" dur="2.8s" begin="${wait.toFixed(1)}s" repeatCount="indefinite"/></circle>`).join('')}
+${['Claude', 'ChatGPT', 'VS Code'].map((n, i) => box(2, rows[i], n)).join('')}
+${['Customers', 'Work orders', 'Invoices'].map((n, i) => box(426, rows[i], n)).join('')}
+<circle class="ring" cx="300" cy="210" r="64"/><circle class="core" cx="300" cy="210" r="64"/><text class="core-text" x="300" y="209">MCP</text><text class="core-sub" x="300" y="233">server</text>
+</svg>
+<ol class="talk" aria-label="Example">${[['You', 'Create a work order for Friday'], ['AI', '<code>create_work_order</code>'], ['You', 'Looks right. Confirm.'], ['Server', '<strong>Saved ✓</strong>']].map(([who, text]) => `<li><b>${who}</b><span>${text}</span></li>`).join('')}</ol></div>`;
 
 fs.writeFileSync('index.html', `<!DOCTYPE html>
 <html lang="en">
@@ -25,7 +39,7 @@ fs.writeFileSync('index.html', `<!DOCTYPE html>
 <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=${stamp}">
 <script type="application/ld+json">${JSON.stringify(person)}</script>
 </head>
 <body>
@@ -39,17 +53,12 @@ fs.writeFileSync('index.html', `<!DOCTYPE html>
 <main id="main">
 <section class="hero" id="top"><div class="wrap">
 <div class="intro"><h1>${e(me.name)}</h1>
-<p class="lede">${e(me.role)}. I build Node.js backends, React and Angular apps, and connect them to AI.</p>
+<p class="job-title">${e(me.role)}</p>
+<p class="lede">${e(me.tagline)}</p>
 <p class="cta"><a class="button" href="${me.pdf}" download>Download resume</a><a class="ghost" href="#projects">See projects</a></p>
 <p class="place">${e(me.city)}</p></div>
-<div class="demo" role="img" aria-label="Example of how the Leecycle MCP server works: the AI prepares a change, the person confirms it, then it is saved.">
-<p class="bar">Leecycle MCP server</p>
-<p class="line you"><b>You</b><span>Create a work order for Friday</span></p>
-<p class="line"><b>AI calls</b><code>create_work_order</code></p>
-<p class="line"><b>Server</b><span>Change prepared. Nothing saved yet.</span></p>
-<p class="line you"><b>You</b><span>Yes, confirm</span></p>
-<p class="line done"><b>Server</b><span>Saved, and written to the log</span></p>
-</div></div></section>
+${stack}
+</div></section>
 <section id="about" class="wrap block about"><h2 class="reveal">About</h2><div class="reveal"><p class="large">${e(me.summary)}</p><p>${e(me.now)}</p></div></section>
 <section id="projects" class="wrap block"><h2 class="reveal">Projects</h2><div class="cards">
 ${projects.map(card).join('\n')}
@@ -66,7 +75,12 @@ ${Object.entries(skills).map(([g, l]) => `<div class="reveal"><h3>${e(g)}</h3>${
 <ul>${contact.map(([n, h, t]) => `<li><a href="${e(h)}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span>${n}</span>${e(t)}</a></li>`).join('')}</ul></div></section>
 </main>
 <footer class="wrap"><p>${e(me.name)}, ${e(me.city)}</p><a href="#top">Back to top ↑</a></footer>
-<script src="assets/site.js"></script>
+<aside class="float" aria-label="Quick contact">
+<a class="wa" href="https://wa.me/${me.whatsapp}?text=${encodeURIComponent('Hi Krishan, I saw your website.')}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 20.5l1.2-4.3a8.6 8.6 0 1 1 3.2 3.1z"/><path fill="currentColor" d="M9 7.6c.3 0 .5 0 .7.4l.7 1.7c.1.2 0 .4-.1.6l-.6.8c.7 1.3 1.7 2.2 3.1 2.8l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.6 0 1.200-1 2-2.100 2-3.300-.2-6.700-3.600-6.900-6.700 0-1 .8-2 1.700-2z"/></svg><span>WhatsApp</span></a>
+<button id="share" type="button" data-url="${me.url}/${me.pdf}" aria-label="Share resume"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700l7.400-4.300M8.300 13.300l7.400 4.300"/></svg><span>Share resume</span></button>
+<p id="shared" role="status"></p>
+</aside>
+<script src="assets/site.js?v=${stamp}"></script>
 </body>
 </html>
 `);

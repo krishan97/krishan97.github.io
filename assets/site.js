@@ -32,3 +32,14 @@ const update = () => {
 addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, { passive: true });
 addEventListener('resize', update);
 update();
+
+// Share the resume: the device's share menu, or copy the link where there is none
+const share = document.getElementById('share'), shared = document.getElementById('shared');
+const say = (text) => { shared.textContent = text; setTimeout(() => { shared.textContent = ''; }, 3500); };
+share.addEventListener('click', async () => {
+  const url = share.dataset.url;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Krishan Kumar – Resume', url }); return; } catch (err) { if (err.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); say('Resume link copied'); } catch { location.href = url; }
+});

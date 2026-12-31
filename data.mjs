@@ -4,7 +4,10 @@ export const me = {
   url: 'https://krishan97.github.io', email: 'krishan.6297@gmail.com',
   github: 'https://github.com/krishan97', linkedin: 'https://www.linkedin.com/in/krishan97',
   stackoverflow: 'https://stackoverflow.com/users/7812206/krishan-kumar',
+  mobile: '+91 80541 53319',
+  whatsapp: '918054153319', // country code + number, digits only
   pdf: 'assets/Krishan_Kumar_Senior_Full_Stack_Developer.pdf',
+  tagline: 'For 11+ years I have built web products with Node.js, React and Angular. Now I also connect them to AI apps like Claude and ChatGPT.',
   summary: 'Full-stack developer with 11+ years of experience, mostly in Node.js, React and Angular. I have worked on ERPs, marketplaces, B2B portals, desktop and live video apps, usually from database design to the final UI.',
   now: 'I am currently working on Leecycle, where I built the online payments and the MCP server that connects it to Claude and ChatGPT. I also work on the AI tools (tool calling) used by its chat assistant.',
 };
@@ -27,7 +30,7 @@ export const skills = {
   'AI integration': ['MCP servers', 'Tool calling', 'Together AI', 'Vercel AI SDK', 'LangChain', 'LangGraph', 'RAG with pgvector'],
   Desktop: ['Electron', 'Tauri (Rust)'],
   Payments: ['Stripe', 'PayPal', 'Authorize.Net', 'ACH', 'Autopay', 'Webhooks'],
-  'Cloud & tools': ['AWS', 'Docker', 'Nginx', 'Git', 'SonarQube'],
+  'Cloud & tools': ['AWS', 'Azure', 'Docker', 'Kubernetes', 'Nginx', 'Git', 'SonarQube'],
   Testing: ['Jest', 'Jasmine', 'Karma'],
 };
 export const education = [
@@ -45,9 +48,10 @@ export const projects = [
     text: ['Project management software for IT companies. I worked on the Node.js backend and the desktop tracker for Windows, macOS and Linux.',
       'Later I rewrote the Electron app in Rust with Tauri, using Claude as a coding assistant, and kept the React UI.'],
     tags: ['Node.js', 'Express', 'PostgreSQL', 'Electron', 'React', 'Rust', 'Tauri'] },
-  { name: 'Roja', kind: 'Delivery job bidding platform', url: 'https://roja.au/', role: 'Backend Developer', featured: true,
-    short: 'Backend for a marketplace where driver groups bid on delivery jobs.',
-    text: ['Backend for a marketplace where businesses post delivery jobs and driver groups bid on them. Includes scheduled dispatch, bid timeouts, commissions, driver payouts and ABA bank file export.'],
+  { name: 'Roja', kind: 'Delivery job bidding platform', url: 'https://roja.au/', role: 'Full-Stack Developer', featured: true,
+    short: 'Node.js backend, React frontend and admin panel for a marketplace where driver groups bid on delivery jobs.',
+    text: ['I worked on the Node.js backend, React frontend and admin panel of a marketplace where businesses post delivery jobs and driver groups bid on them. It includes scheduled dispatch, bid timeouts, commissions, driver payouts and ABA bank file export.',
+      'In the admin panel I built driver management, job approval and handling, payments and the points system.'],
     tags: ['Node.js', 'BullMQ', 'Redis', 'Firestore', 'Firebase Auth', 'React'] },
   { name: 'LeeAI Platform', kind: 'Document Q&A and chat agents', role: 'Lead Engineer',
     text: ['Self-hosted AI platform used for 3 companies. It answers questions from company documents with sources, and handles CRM tasks through chat. Runs on local models.'],
